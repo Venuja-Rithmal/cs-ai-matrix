@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title align="center">CS Specialization Matrix & AI Hub</title>
+    <style>
+        /* --- CORE DESIGN SYSTEM --- */
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #131c2e;
+            --bg-input: #070b14;
+            --neon-blue: #38bdf8;
+            --neon-purple: #a855f7;
+            --neon-emerald: #10b981;
+            --text-light: #f1f5f9;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Consolas', 'Fira Code', monospace, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 30px 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.1), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.1), transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* --- ANCHOR ANIMATIONS --- */
+        @keyframes slideUp {
+            from { transform: translateY(15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* --- STRUCTURAL SHELL --- */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #111827, #1e1b4b);
+            border-radius: 16px;
+            max-width: 1400px;
+            margin: 0 auto 35px auto;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel-card {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-blue);
+        }
+
+        .panel-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--neon-purple);
+            padding-left: 12px;
+            color: #fff;
+        }
+
+        /* --- BOXED SELECTION LIST --- */
+        .selection-matrix {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .selection-matrix label {
+            cursor: pointer;
+        }
+
+        .selection-matrix input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .custom-box {
+            background: var(--bg-input);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 10px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+            height: 110px;
+            transition: all 0.25s ease;
+        }
+
+        .custom-box .icon { font-size: 1.8rem; }
+        .custom-box strong { font-size: 0.9rem; color: #fff; }
+
+        .selection-matrix input:checked + .custom-box {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(168, 85, 247, 0.05));
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        /* --- LIVE INTERACTIVE AI CHAT BOT --- */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 380px;
+            justify-content: space-between;
+        }
+
+        .chat-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: var(--bg-input);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            animation: slideUp 0.35s ease-out forwards;
+        }
+
+        .msg.advisor {
+            background: #1e293b;
+            color: #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border-left: 3px solid var(--neon-blue);
+        }
+
+        .msg.student {
+            background: linear-gradient(135deg, #6b21a8, #4c1d95);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .msg-source {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            color: #fff;
+        }
+
+        .chat-input-area input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+        }
+
+        .send-btn {
+            background: var(--neon-blue);
+            color: #000;
+            border: none;
+            padding: 0 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- EXTERNAL KNOWLEDGE LINK SYSTEM --- */
+        .resource-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .resource-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: var(--bg-input);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .resource-link:hover {
+            background: rgba(168, 85, 247, 0.1);
+            border-color: var(--neon-purple);
+            transform: translateX(5px);
+        }
+
+        .resource-link .badge {
+            background-color: rgba(168, 85, 247, 0.2);
+            color: #d8b4fe;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .gemini-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background: linear-gradient(90deg, #1a73e8, var(--neon-blue));
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            color: #fff;
+        }
+		
+        footer { text-align: center; margin-top: 50px; color: var(--text-muted); font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CS Specialization Matrix &amp; AI Hub</h1>
+        <p>Interactive Roadmap Configuration &amp; Real-Time Query Compiler</p>
+    </header>
+
+    <main class="dashboard-grid">
+
+        <section class="panel-card">
+            <div>
+                <h2>1. Track Selector</h2>
+                <div class="selection-matrix">
+                    <label>
+                        <input type="checkbox" name="cs-track" checked id="track-ai">
+                        <div class="custom-box">
+                            <span class="icon">🧠</span>
+                            <strong>AI &amp; Data Sci</strong>
+                        </div>
+                    </label>
+                    <label>
+                        <input type="checkbox" name="cs-track" id="track-fs">
+                        <div class="custom-box">
+                            <span class="icon">🌐</span>
+                            <strong>Full-Stack Dev</strong>
+                        </div>
+                    </label>
+                    <label>
+                        <input type="checkbox" name="cs-track" checked id="track-cyber">
+                        <div class="custom-box">
+                            <span class="icon">🛡️</span>
+                            <strong>Cybersecurity</strong>
+                        </div>
+                    </label>
+                    <label>
+                        <input type="checkbox" name="cs-track" id="track-sys">
+                        <div class="custom-box">
+                            <span class="icon">⛓️</span>
+                            <strong>Systems Architecture</strong>
+                        </div>
+                    </label>
+                </div>
+                <div class="input-group">
+                    <select id="academic-year">
+                        <option value="Freshman / Year 1">Freshman / Year 1 Focus</option>
+                        <option value="Sophomore / Year 2">Sophomore / Year 2 Focus</option>
+                        <option value="Junior / Year 3" selected>Junior / Year 3 Focus</option>
+                        <option value="Senior / Year 4">Senior / Year 4 Focus</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="clearSavedKey()" class="gemini-btn" style="background: linear-gradient(90deg, #ef4444, #b91c1c);">Clear Saved API Key</button>
+        </section>
+
+        <section class="panel-card">
+            <h2>2. Active Core AI Terminal</h2>
+            <div class="chat-container">
+                <div class="chat-stream" id="chatStream">
+                    <div class="msg advisor">
+                        <span class="msg-source">AI Copilot</span>
+                        Live terminal online. Type a message below to query the model directly.
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="userInput" placeholder="Ask AI Hub anything..." onkeypress="if(event.key === 'Enter') processChat()">
+                    <button class="send-btn" onclick="processChat()">RUN</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div>
+                <h2>3. Verified Academic Links</h2>
+                <div class="resource-list">
+                    <a href="https://ocw.mit.edu" target="_blank" class="resource-link">
+                        <div><strong>MIT OpenCourseWare</strong></div>
+                        <span class="badge">Theory</span>
+                    </a>
+                    <a href="https://www.leetcode.com" target="_blank" class="resource-link">
+                        <div><strong>LeetCode Engine</strong></div>
+                        <span class="badge">Algorithms</span>
+                    </a>
+                    <a href="https://www.roadmap.sh" target="_blank" class="resource-link">
+                        <div><strong>Developer Roadmaps</strong></div>
+                        <span class="badge">Architecture</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <p style="font-size:0.8rem; color: var(--text-muted); margin-bottom: 5px;">Deep Prompt Forwarder:</p>
+                <button class="gemini-btn" onclick="forwardToGemini()">Deep Search on AI Hub</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Computer Science Workspace Shell &bull; Hardware Accelerated Interactive UI</p>
+    </footer>
+
+    <script>
+        // Fetches or requests the API Key cleanly at runtime without committing secrets to Git
+        function getApiKey() {
+            let key = sessionStorage.getItem("USER_GEMINI_KEY");
+            if (!key) {
+                key = prompt("Please enter your Gemini API Key to initialize the live terminal:\n(This key stays locally in your browser memory and is safe)");
+                if (key) {
+                    sessionStorage.setItem("USER_GEMINI_KEY", key.trim());
+                }
+            }
+            return key;
+        }
+
+        function clearSavedKey() {
+            sessionStorage.removeItem("USER_GEMINI_KEY");
+            alert("Saved API key cleared from browser session memory.");
+            location.reload();
+        }
+
+        async function processChat() {
+            const inputEl = document.getElementById('userInput');
+            const stream = document.getElementById('chatStream');
+            const text = inputEl.value.trim();
+            
+            if (!text) return;
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert("An API key is required to send live chat messages.");
+                return;
+            }
+
+            // 1. Render User message to layout
+            const userMsg = document.createElement('div');
+            userMsg.className = 'msg student';
+            userMsg.innerHTML = `<span class="msg-source">You</span>${text}`;
+            stream.appendChild(userMsg);
+            
+            inputEl.value = ''; 
+            stream.scrollTop = stream.scrollHeight;
+
+            // 2. Setup visual pending response structure
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'msg advisor';
+            aiMsg.innerHTML = `<span class="msg-source">AI Copilot</span><em style="color:var(--text-muted);">Thinking...</em>`;
+            stream.appendChild(aiMsg);
+            stream.scrollTop = stream.scrollHeight;
+
+            // Gather configurations
+            const targetYear = document.getElementById('academic-year').value;
+            let activeTracks = [];
+            if(document.getElementById('track-ai').checked) activeTracks.push("AI & Data Science");
+            if(document.getElementById('track-fs').checked) activeTracks.push("Full-Stack Dev");
+            if(document.getElementById('track-cyber').checked) activeTracks.push("Cybersecurity");
+            if(document.getElementById('track-sys').checked) activeTracks.push("Systems Architecture");
+
+            const systemInstruction = `You are an elite Computer Science Academic Advisor embedded within a professional dashboard hub. The student is currently in their ${targetYear} year. Their specialization tracks include: ${activeTracks.join(', ') || 'General CS'}. Provide code examples or technical answers matching their curriculum track context whenever applicable.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: text }] }],
+                        systemInstruction: { parts: [{ text: systemInstruction }] }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    let rawAiText = data.candidates[0].content.parts[0].text;
+                    aiMsg.innerHTML = `<span class="msg-source">AI Copilot</span>${rawAiText.replace(/\n/g, '<br>')}`;
+                } else if (data.error) {
+                    aiMsg.innerHTML = `<span class="msg-source">AI Copilot</span><span style="color:#ef4444;">API Error: ${data.error.message}</span>`;
+                } else {
+                    aiMsg.innerHTML = `<span class="msg-source">AI Copilot</span><span style="color:#ef4444;">Received empty response or invalid parameters.</span>`;
+                }
+
+            } catch (error) {
+                console.error(error);
+                aiMsg.innerHTML = `<span class="msg-source">AI Copilot</span><span style="color:#ef4444;">Network connection error.</span>`;
+            }
+            
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        function forwardToGemini() {
+            const currentPromptText = document.getElementById('userInput').value.trim();
+            const query = encodeURIComponent(currentPromptText);
+            window.open(query ? `https://gemini.google.com/app?q=${query}` : "https://gemini.google.com/", "_blank");
+        }
+    </script>
+</body>
+</html>
